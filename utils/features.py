@@ -23,12 +23,29 @@ FEATURES = ["log10_length", "frac_aa_desorden", "hidropatia_norm", "carga_abs_no
             "entropia_shannon", "log1p_max_homopolimero", "reviewed_bin", "tiene_repeats",
             "sp_humano", "sp_raton", "sp_vaca"]
 
+MIN_LENGTH = 16  # shortest protein in the Phase 5 test set
+
 
 def clean_sequence(text: str) -> str:
     """Accepts a plain or FASTA sequence; returns only uppercase letters."""
     lines = [line.strip() for line in str(text).strip().splitlines()]
     lines = [line for line in lines if line and not line.startswith(">")]
     return re.sub(r"[^A-Za-z]", "", "".join(lines)).upper()
+
+
+def validate_sequence(seq: str) -> list:
+    """Returns a list of user-facing problems (empty if the sequence is usable)."""
+    if not seq:
+        return ["La secuencia está vacía."]
+    problems = []
+    if set(seq) <= set("ACGTUN"):
+        problems.append("Parece una secuencia de ADN/ARN; el modelo necesita aminoácidos.")
+    if len(seq) < MIN_LENGTH:
+        problems.append(f"La secuencia tiene {len(seq)} aminoácidos; el mínimo es {MIN_LENGTH}.")
+    non_standard = sum(aa not in KD for aa in seq) / len(seq)
+    if non_standard > 0.05:
+        problems.append("Más del 5 % de las letras no son aminoácidos estándar.")
+    return problems
 
 
 def sequence_features(seq: str) -> dict:
