@@ -1,0 +1,46 @@
+{
+  "fecha": "2026-11-16T19:46:13",
+  "version": "fase5_v1",
+  "decision": "DESPLIEGUE ACOTADO: usar solo el clasificador como herramienta de priorización; NO desplegar la regresión y volver a la Fase 3 (atributos nuevos) para mejorarla",
+  "cumple_clasificacion": true,
+  "cumple_regresion": false,
+  "clasificacion": {
+    "modelo": "Random Forest",
+    "umbral": 0.2081509107877111,
+    "AUC-ROC": 0.8522982253348746,
+    "AUC-ROC_inf": 0.8234209837737959,
+    "AUC-ROC_sup": 0.87842115268233,
+    "AUC-PR": 0.7704280024924605,
+    "AUC-PR_inf": 0.7207748950553109,
+    "AUC-PR_sup": 0.8147939484147441,
+    "Recall": 0.9025974025974026,
+    "Precisión": 0.5593561368209256,
+    "Brier": 0.1495113294796079,
+    "TP": 278,
+    "FP": 219,
+    "FN": 30,
+    "TN": 354
+  },
+  "regresion": {
+    "modelo": "Random Forest",
+    "R2": 0.41531723326474956,
+    "R2_inf": 0.35812968918189125,
+    "R2_sup": 0.47063686540388566,
+    "MAE": 8.178832647005315,
+    "MAE_inf": 7.7218031816642085,
+    "MAE_sup": 8.66886598591407,
+    "RMSE": 10.823692891016634,
+    "RMSE_inf": 10.091873466310956,
+    "RMSE_sup": 11.577036986454374
+  },
+  "equilibrio_costos": {
+    "punto": 12.8,
+    "IC95_inf": 9.324613095238094,
+    "IC95_sup": 19.142857142857142
+  },
+  "test": {
+    "n": 881,
+    "positivos": 308,
+    "genes": 788
+  }
+}
