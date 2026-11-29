@@ -1,0 +1,76 @@
+{
+  "n": 5914,
+  "especies": {
+    "tabla": [
+      {
+        "especie": "Humano",
+        "n": 1990,
+        "plddt_medio": 75.67,
+        "pct_baja": 33.87
+      },
+      {
+        "especie": "Ratón",
+        "n": 1991,
+        "plddt_medio": 74.07,
+        "pct_baja": 35.86
+      },
+      {
+        "especie": "Vaca",
+        "n": 1933,
+        "plddt_medio": 76.9,
+        "pct_baja": 28.3
+      }
+    ],
+    "por_revision": [
+      {
+        "especie": "Humano",
+        "no revisada": 35.5,
+        "revisada": 32.3
+      },
+      {
+        "especie": "Ratón",
+        "no revisada": 42.9,
+        "revisada": 28.8
+      },
+      {
+        "especie": "Vaca",
+        "no revisada": 39.8,
+        "revisada": 17.5
+      }
+    ],
+    "kruskal_p": 1.616204611058158e-08,
+    "vaca_vs_humano_puntos": 1.3530719464842969,
+    "vaca_vs_humano_puntos_ic": [
+      0.6035007660302972,
+      2.1026431269382964
+    ],
+    "vaca_or": 0.7299506700363944,
+    "vaca_or_ic": [
+      0.6250644819715333,
+      0.8524368222074842
+    ],
+    "vaca_or_p": 6.972698570265392e-05
+  },
+  "desorden": {
+    "pendiente_10pp": -8.44800609434857,
+    "pendiente_10pp_ic": [
+      -8.887078522751173,
+      -8.008933665945966
+    ],
+    "pendiente_ajustada_10pp": -8.313519197366912,
+    "plddt_medio": 75.53288806222523,
+    "spearman": -0.45585494415732186,
+    "desorden_de": 0.07493633899499506
+  },
+  "repeticiones": {
+    "n_con": 373,
+    "n_sin": 5541,
+    "de_con": 12.918522128712157,
+    "de_sin": 14.200779392201571,
+    "de_resid_con": 11.188763873358011,
+    "de_resid_sin": 12.332254263479467,
+    "levene_resid_p": 0.0001750505331087663,
+    "efecto_ajustado_puntos": 1.1972759186857225,
+    "efecto_ajustado_p": 0.05075735567573482
+  }
+}

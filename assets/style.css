@@ -95,3 +95,10 @@
 
 /* Less empty space under the top menu */
 [data-testid="stMainBlockContainer"] { padding-top: 4.6rem; }
+
+/* Verdict labels on the findings page */
+.verdict { display: inline-block; border-radius: 999px; padding: 0.15rem 0.8rem; font-size: 0.8rem;
+           font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid; }
+.verdict.confirmed { color: var(--green-soft); background: var(--green-bg); border-color: var(--green); }
+.verdict.rejected { color: var(--caramel); background: var(--surface-2); border-color: var(--caramel); }
+.verdict.partial { color: var(--pink-soft); background: var(--pink-bg); border-color: var(--pink); }

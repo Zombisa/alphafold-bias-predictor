@@ -77,6 +77,11 @@ def result_card(probability: float, high: bool):
         unsafe_allow_html=True)
 
 
+def verdict(kind: str, text: str):
+    """Small colored label: kind is "confirmed", "rejected" or "partial"."""
+    st.markdown(f"<span class='verdict {kind}'>{escape(text)}</span>", unsafe_allow_html=True)
+
+
 def beads():
     """Decorative divider: a short chain of colored beads."""
     st.markdown("<div class='beads'>" + "<span></span>" * 12 + "</div>", unsafe_allow_html=True)

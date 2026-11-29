@@ -33,7 +33,8 @@ st.markdown(
     "3. En proteínas **no revisadas**, tratar las alarmas con más cuidado: tienen casi el doble de falsas alarmas.\n"
     "4. No dar por confiable una proteína no señalada solo porque tiene **poco desorden**: ahí se "
     "concentran los falsos negativos.\n"
-    "5. Reevaluar el modelo cuando cambie la versión de **AlphaFold DB**."
+    "5. Reevaluar el modelo cuando cambie la versión de **AlphaFold DB** o de **UniProt**, y revisar si aumenta "
+    "la representación de *Bos taurus* (plan de monitoreo de la Fase 1)."
 )
 
 st.subheader("Limitaciones")

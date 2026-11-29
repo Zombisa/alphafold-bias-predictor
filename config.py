@@ -47,6 +47,7 @@ IMAGES = {
     "tip_batch": STICKERS / "hamster_ranking.png",
     "tip_performance": STICKERS / "hamster_bar_chart.png",
     "tip_monitoring": STICKERS / "hamster_gears_checklist.png",
+    "tip_findings": STICKERS / "hamster_report.png",
 }
 
 # Credit required by the license of downloaded stickers (shown in "Acerca de").
@@ -59,6 +60,7 @@ TIPS = {
     "predict": "21 de los 30 falsos negativos del test tenían poco desorden: si una proteína no sale señalada, revísala igual.",
     "batch": "en el test, el 92 % de las proteínas del top 10 % de riesgo tenían confianza baja de verdad.",
     "performance": "el desorden pesa cuatro veces más que la longitud; la especie casi no aporta.",
+    "findings": "la vaca era la especie que esperábamos peor, y resultó la que tiene menos proteínas de confianza baja.",
     "monitoring": "con el test de la Fase 5, esta página reproduce exactamente AUC-ROC 0,852.",
 }
 
