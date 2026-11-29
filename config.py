@@ -21,3 +21,6 @@ DATA_DIR = BASE_DIR / "data"
 # Phase 5 monitoring plan: retrain if any metric falls below its limit
 MONITORING_LIMITS = {"AUC-ROC": 0.80, "Recall": 0.85, "Precisión": 0.51}
 FALSE_ALARM_OR = 1.96  # adjusted odds ratio of false alarms, unreviewed vs reviewed (Phase 5)
+
+# SHA-256 of the model file saved in Phase 5 (renaming the file does not change it)
+MODEL_SHA256 = "394729ff675b94c505e24e71989d86632c514c37e248efd55347bfc4a759a618"
