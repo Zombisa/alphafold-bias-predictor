@@ -1,0 +1,69 @@
+"""Processes a CSV with many proteins, by sequence or by UniProt accession."""
+import pandas as pd
+
+from utils.features import build_row, clean_sequence, to_dataframe, validate_sequence
+from utils.uniprot import fetch_entry
+
+MAX_ACCESSIONS = 300  # avoid overloading the public UniProt API
+YES = {"si", "sí", "s", "yes", "1", "true"}
+NO = {"no", "n", "0", "false"}
+SPECIES_ALIASES = {"humano": "Humano", "human": "Humano", "raton": "Ratón", "ratón": "Ratón",
+                   "mouse": "Ratón", "vaca": "Vaca", "cow": "Vaca"}
+
+
+def parse_yes_no(value) -> bool:
+    text = str(value).strip().lower()
+    if text in YES:
+        return True
+    if text in NO:
+        return False
+    raise ValueError(f"valor '{value}' no reconocido (usa si/no)")
+
+
+def parse_species(value) -> str:
+    species = SPECIES_ALIASES.get(str(value).strip().lower())
+    if species is None:
+        raise ValueError(f"especie '{value}' fuera del alcance (solo humano, ratón o vaca)")
+    return species
+
+
+def process(df: pd.DataFrame, progress=None):
+    """Returns (info, X): one info row per input row, and features for the valid ones."""
+    df = df.rename(columns=lambda c: c.strip().lower())
+    if "secuencia" in df.columns:
+        mode = "sequence"
+    elif "accession" in df.columns:
+        mode = "accession"
+        if len(df) > MAX_ACCESSIONS:
+            raise ValueError(f"Máximo {MAX_ACCESSIONS} códigos por archivo.")
+    else:
+        raise ValueError("El archivo necesita una columna 'secuencia' o una columna 'accession'.")
+
+    info, rows = [], []
+    for i, record in enumerate(df.to_dict("records")):
+        if progress:
+            progress((i + 1) / len(df))
+        item = {"id": str(record.get("id") or record.get("accession") or f"fila {i + 1}")}
+        try:
+            if mode == "accession":
+                entry = fetch_entry(str(record["accession"]))
+                seq, species = entry["sequence"], entry["species"]
+                reviewed, has_repeats = entry["reviewed"], entry["has_repeats"]
+                item["nombre"] = entry["name"]
+            else:
+                seq = clean_sequence(record["secuencia"])
+                species = parse_species(record.get("especie"))
+                reviewed = parse_yes_no(record.get("revisada"))
+                has_repeats = parse_yes_no(record.get("tiene_repeats"))
+            problems = validate_sequence(seq)
+            if problems:
+                raise ValueError(" ".join(problems))
+            row = build_row(seq, species, reviewed, has_repeats)
+            rows.append(row)
+            item.update(especie=species, revisada="sí" if reviewed else "no", longitud=len(seq),
+                        desorden=row["frac_aa_desorden"], error=None)
+        except (ValueError, KeyError) as error:
+            item["error"] = str(error)
+        info.append(item)
+
+    return pd.DataFrame(info), (to_dataframe(rows) if rows else pd.DataFrame())
