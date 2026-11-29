@@ -1,0 +1,97 @@
+/* Fonts must be imported before any other rule */
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@300;500;600;700&display=swap');
+
+/* =====================================================================
+   PALETTE: change a color here and it updates every custom element.
+   (Streamlit's own widgets take their colors from .streamlit/config.toml;
+   keep the same hex values there.)
+   ===================================================================== */
+:root {
+    --bg: #1E1418;          /* café ciruela: page background */
+    --surface: #2B1D23;     /* cards and bubbles */
+    --surface-2: #33232A;   /* hover / second layer */
+    --text: #FFF1EA;        /* crema: main text */
+    --muted: #CDB6AE;       /* secondary text */
+    --pink: #F4A6C8;        /* rosa: main accent, high priority */
+    --pink-soft: #FFB3CE;
+    --pink-bg: #4A1F33;
+    --green: #A9C47F;       /* verde salvia: no signal */
+    --green-soft: #C5E09A;
+    --green-bg: #26331F;
+    --caramel: #E8C9A0;     /* caramelo: labels and details */
+    --brown: #6D3B24;       /* café chocolate */
+}
+
+/* Brand row at the top of every page (the only place with the cursive font) */
+.brand-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+             gap: 0.6rem; margin: 0 0 1.2rem 0; padding-bottom: 0.7rem; border-bottom: 1px dashed var(--brown); }
+.brand { font-family: 'Pacifico', cursive; font-size: 2.3rem; color: var(--pink); line-height: 1.2; }
+.brand-sub { color: var(--muted); font-size: 0.95rem; margin-left: 0.8rem; }
+.brand-card { background: var(--surface-2); border: 1px solid var(--caramel); color: var(--caramel);
+              border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.8rem; letter-spacing: 0.03em; }
+
+/* Sticker in the top bar */
+[data-testid="stHeaderLogo"], [data-testid="stSidebarLogo"] { height: 2.6rem; }
+
+/* Small uppercase label above titles */
+.eyebrow { font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.18em;
+           text-transform: uppercase; color: var(--caramel); margin: 0 0 -0.5rem 0; }
+
+/* Big thin numbers in st.metric */
+[data-testid="stMetricValue"] { font-family: 'Quicksand', sans-serif; font-weight: 300; }
+
+/* Home banner: the image fills the background, text sits on the left */
+.hero { position: relative; border-radius: 26px; overflow: hidden; min-height: 330px; margin-bottom: 1.6rem;
+        background-color: var(--bg); background-size: cover; background-position: right center;
+        display: flex; align-items: center; padding: 2.4rem 2.6rem; }
+.hero-text { max-width: 430px; position: relative; z-index: 1; }
+/* Fade on the left so the text stays readable whatever image is used */
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 0;
+                background: linear-gradient(90deg, rgba(30,20,24,0.92) 0%, rgba(30,20,24,0.75) 38%, rgba(30,20,24,0) 62%); }
+.hero-eyebrow { font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.18em;
+                color: var(--caramel); text-transform: uppercase; }
+.hero h1 { font-family: 'Quicksand', sans-serif !important; font-weight: 300 !important; font-size: 2.4rem !important;
+           line-height: 1.2 !important; color: var(--text) !important; margin: 0.5rem 0 0.8rem 0 !important; padding: 0 !important; }
+.hero p { color: var(--muted); margin: 0; }
+.hero-mascot { position: absolute; right: 2rem; bottom: 0.6rem; width: 170px; z-index: 1; }
+
+/* Mascot "speaking" a fact */
+.tip { display: flex; align-items: flex-end; gap: 0.8rem; margin: 0.6rem 0 1.4rem 0; }
+.tip img { width: 86px; flex-shrink: 0; }
+.tip-bubble { background: var(--surface); border: 1px solid var(--caramel); border-radius: 18px 18px 18px 4px;
+              padding: 0.7rem 1rem; color: var(--text); line-height: 1.5; }
+.tip-bubble b { font-family: 'Quicksand', sans-serif; color: var(--pink); }
+
+/* Empty state, e.g. before a file is uploaded */
+.empty { display: flex; align-items: center; gap: 1.2rem; background: var(--surface); border: 1.5px dashed var(--caramel);
+         border-radius: 22px; padding: 1.2rem 1.4rem; color: var(--muted); }
+.empty img { width: 120px; flex-shrink: 0; }
+
+/* Prediction result card */
+.result { border-radius: 20px; padding: 1.1rem 1.3rem; border: 1px solid; margin: 0.8rem 0; }
+.result.high { background: var(--pink-bg); border-color: var(--pink); }
+.result.low { background: var(--green-bg); border-color: var(--green); }
+.result-label { font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 700; }
+.result.high .result-label { color: var(--pink); }
+.result.low .result-label { color: var(--green); }
+.result-value { font-family: 'Quicksand', sans-serif; font-weight: 300; font-size: 2.6rem; line-height: 1.15; }
+.result.high .result-value { color: var(--pink-soft); }
+.result.low .result-value { color: var(--green-soft); }
+.result-note { color: var(--text); opacity: 0.85; }
+
+/* Small decorative divider: a short chain of beads */
+.beads { display: flex; gap: 6px; align-items: center; margin: 1.6rem 0 1.2rem 0; }
+.beads span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.beads span:nth-child(4n+1) { background: var(--pink); }
+.beads span:nth-child(4n+2) { background: var(--green); }
+.beads span:nth-child(4n+3) { background: var(--caramel); }
+.beads span:nth-child(4n+4) { background: var(--text); }
+
+.credit { color: var(--muted); font-size: 0.8rem; }
+
+/* Primary buttons: dark text on pink, for contrast */
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"] p,
+[data-testid="stFormSubmitButton"] button[kind="primary"] p { color: var(--bg) !important; font-weight: 700; }
+
+/* Less empty space under the top menu */
+[data-testid="stMainBlockContainer"] { padding-top: 4.6rem; }

@@ -4,28 +4,25 @@ from config import THRESHOLD
 from utils.features import SPECIES, build_row, clean_sequence, to_dataframe, validate_sequence
 from utils.formatting import comma
 from utils.model import load_model
+from utils.style import eyebrow, result_card, tip
 from utils.uniprot import fetch_entry
 
 model = load_model()
-
-
-def comma(x: float, decimals: int = 2) -> str:
-    return f"{x:.{decimals}f}".replace(".", ",")
 
 
 def show_result(seq: str, species: str, reviewed: bool, has_repeats: bool):
     """Predicts and displays the result (shared by both tabs)."""
     row = build_row(seq, species, reviewed, has_repeats)
     proba = model.predict_proba(to_dataframe([row]))[0, 1]
-    if proba >= THRESHOLD:
-        st.error(f"Prioridad alta: probable confianza baja (probabilidad {comma(proba)})")
-    else:
-        st.success(f"Sin señal de confianza baja (probabilidad {comma(proba)})")
+    result_card(proba, high=proba >= THRESHOLD)
     st.caption(f"Umbral de decisión: {comma(THRESHOLD, 3)} (Fase 5). "
                "Es una herramienta para priorizar; no reemplaza la validación experimental.")
 
 
-st.title("Predicción individual")
+eyebrow("predicción individual")
+st.title("Evalúa una proteína")
+tip("predict")
+
 tab_code, tab_seq = st.tabs(["Código UniProt", "Pegar secuencia"])
 
 with tab_code:
@@ -51,7 +48,7 @@ with tab_seq:
     species = col1.selectbox("Especie", SPECIES)
     reviewed = col2.toggle("Revisada en UniProt")
     has_repeats = col3.toggle("Tiene repeticiones anotadas")
-    if st.button("Predecir"):
+    if st.button("Predecir", type="primary"):
         seq = clean_sequence(text)
         problems = validate_sequence(seq)
         if problems:

@@ -3,24 +3,25 @@ import hashlib
 import sklearn
 import streamlit as st
 
-from config import MODEL_PATH, MODEL_SHA256
+from config import MASCOT_CREDIT, MODEL_PATH, MODEL_SHA256, THRESHOLD
 from utils.formatting import comma
-from config import THRESHOLD
+from utils.style import eyebrow
 
-st.title("Acerca de")
+eyebrow("acerca de")
+st.title("Sobre este prototipo")
 st.write("Prototipo académico que despliega el clasificador de un proyecto CRISP-DM sobre sesgos de "
          "confianza estructural en AlphaFold para proteínas de humano, ratón y vaca.")
 
 col1, col2, col3 = st.columns(3)
-with col1:
+with col1.container(border=True):
     st.subheader("Datos")
     st.write("5914 proteínas de UniProtKB con modelo en AlphaFold DB. El objetivo es si el pLDDT "
              "medio es menor que 70.")
-with col2:
+with col2.container(border=True):
     st.subheader("Atributos")
     st.write("11 atributos calculados solo desde la secuencia y la anotación de UniProt: longitud, "
              "desorden, hidropatía, carga, entropía, homopolímeros, revisión, repeticiones y especie.")
-with col3:
+with col3.container(border=True):
     st.subheader("Modelo")
     st.write("Random Forest (400 árboles, profundidad 8) elegido en la Fase 4 y evaluado una sola "
              "vez en el test de la Fase 5.")
@@ -57,3 +58,6 @@ with st.expander("Información técnica"):
     st.markdown(f"- scikit-learn {sklearn.__version__} (el modelo se guardó con 1.6.1)\n"
                 f"- Huella SHA-256 del modelo: `{file_hash[:16]}…`, **{status}**\n"
                 "- Fuentes: UniProtKB y AlphaFold DB (licencia CC BY 4.0)")
+
+if MASCOT_CREDIT:
+    st.markdown(f"<p class='credit'>{MASCOT_CREDIT}</p>", unsafe_allow_html=True)

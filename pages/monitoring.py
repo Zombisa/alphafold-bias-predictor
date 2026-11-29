@@ -7,20 +7,26 @@ from config import FALSE_ALARM_OR, MONITORING_LIMITS, THRESHOLD
 from utils.batch import process
 from utils.formatting import comma
 from utils.model import load_model
+from utils.style import empty_state, eyebrow, tip
 
 model = load_model()
 
-st.title("Monitoreo")
+eyebrow("monitoreo")
+st.title("¿El modelo sigue funcionando?")
 st.write("Sube proteínas nuevas con pLDDT conocido (por ejemplo, de una nueva versión de AlphaFold DB). "
          "La app recalcula las métricas y aplica las reglas del plan de monitoreo de la Fase 5.")
 st.markdown("**Regla:** reentrenar y recalcular el umbral si "
             + ", ".join(f"{name} < {comma(limit)}" for name, limit in MONITORING_LIMITS.items()) + ".")
+tip("monitoring")
 
 with st.expander("Formato del archivo"):
     st.markdown("Las mismas columnas de la predicción por lote, más `mean_plddt` con el pLDDT medio real. "
                 "El archivo de ejemplo es el test de la Fase 5: la app debe reproducir AUC-ROC 0,852.")
 
 uploaded = st.file_uploader("Archivo CSV con pLDDT conocido", type="csv")
+
+if uploaded is None:
+    empty_state("Cuando tengas proteínas con pLDDT conocido, súbelas aquí y reviso si el modelo sigue cumpliendo.")
 
 
 @st.cache_data(show_spinner=False)

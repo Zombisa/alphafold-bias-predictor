@@ -1,0 +1,38 @@
+# Colors of Streamlit's own widgets (buttons, inputs, tables, alerts).
+# Keep these hex values in sync with the PALETTE block in assets/style.css.
+
+[theme]
+base = "dark"
+primaryColor = "#F4A6C8"
+backgroundColor = "#1E1418"
+secondaryBackgroundColor = "#2B1D23"
+textColor = "#FFF1EA"
+linkColor = "#F4A6C8"
+font = "Nunito Sans:https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"
+headingFont = "Quicksand:https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;600;700&display=swap"
+headingFontWeights = 500
+baseRadius = "1rem"
+buttonRadius = "full"
+borderColor = "#4A3540"
+showWidgetBorder = true
+dataframeHeaderBackgroundColor = "#33232A"
+dataframeHeaderTextColor = "#E8C9A0"
+dataframeBorderColor = "#4A3540"
+redTextColor = "#FFB3CE"
+redBackgroundColor = "#4A1F33"
+greenTextColor = "#C5E09A"
+greenBackgroundColor = "#26331F"
+blueTextColor = "#E8C9A0"
+blueBackgroundColor = "#33232A"
+yellowTextColor = "#E8C9A0"
+yellowBackgroundColor = "#33232A"
+chartCategoricalColors = ["#F4A6C8", "#A9C47F", "#E8C9A0", "#FFF1EA", "#CDB6AE"]
+
+[theme.sidebar]
+backgroundColor = "#2B1D23"
+secondaryBackgroundColor = "#33232A"
+textColor = "#FFF1EA"
+borderColor = "#4A3540"
+
+[browser]
+gatherUsageStats = false

@@ -4,12 +4,15 @@ import streamlit as st
 from config import LOW_DISORDER_MAX, THRESHOLD
 from utils.batch import MAX_ACCESSIONS, process
 from utils.model import load_model
+from utils.style import empty_state, eyebrow, tip
 
 model = load_model()
 
-st.title("Predicción por lote")
+eyebrow("predicción por lote")
+st.title("Ordena muchas proteínas por riesgo")
 st.write("Sube un CSV y descarga la lista ordenada de mayor a menor riesgo: "
          "las primeras son las que conviene validar antes.")
+tip("batch")
 
 with st.expander("Formato del archivo"):
     st.markdown(
@@ -19,6 +22,9 @@ with st.expander("Formato del archivo"):
     )
 
 uploaded = st.file_uploader("Archivo CSV", type="csv")
+
+if uploaded is None:
+    empty_state("Sube tu CSV y te digo cuáles proteínas conviene revisar primero.")
 
 if uploaded is not None:
     try:
