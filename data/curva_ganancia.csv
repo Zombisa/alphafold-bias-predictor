@@ -1,0 +1,7 @@
+se valida el top,proteínas validadas,severas capturadas,% de severas capturadas,precisión en ese tramo,captura al azar (%),veces mejor que el azar
+10 %,88,81,26.3,0.92,10.0,2.63
+20 %,176,139,45.1,0.79,20.0,2.26
+30 %,264,189,61.4,0.716,30.0,2.05
+40 %,352,225,73.1,0.639,40.0,1.83
+50 %,440,263,85.4,0.598,50.0,1.71
+60 %,529,284,92.2,0.537,60.0,1.54

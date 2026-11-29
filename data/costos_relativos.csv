@@ -1,0 +1,6 @@
+costo de omitir una severa / costo de validar,validar todo,validar solo las señaladas,no validar nada,política más barata
+1,1000.0,598.0,350.0,no validar nada
+2,1000.0,632.0,699.0,validar solo las señaladas
+5,1000.0,734.0,1748.0,validar solo las señaladas
+10,1000.0,905.0,3496.0,validar solo las señaladas
+20,1000.0,1245.0,6992.0,validar todo

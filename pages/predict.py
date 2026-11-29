@@ -2,6 +2,7 @@ import streamlit as st
 
 from config import THRESHOLD
 from utils.features import SPECIES, build_row, clean_sequence, to_dataframe, validate_sequence
+from utils.formatting import comma
 from utils.model import load_model
 from utils.uniprot import fetch_entry
 

@@ -15,3 +15,5 @@ THRESHOLD = PHASE5_SUMMARY["clasificacion"]["umbral"]  # 0.208, fixed in Phase 5
 
 # Phase 5 conditions of use
 LOW_DISORDER_MAX = 0.502  # upper limit of disorder quartile 2: Q1-Q2 held 21 of the 30 false negatives
+
+DATA_DIR = BASE_DIR / "data"

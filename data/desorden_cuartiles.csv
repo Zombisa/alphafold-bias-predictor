@@ -1,0 +1,5 @@
+cuartil_desorden,n,pLDDT_medio,pct_severa,desorden_min,desorden_max
+Q1 (menos desorden),1479,81.835,13.387,0.12,0.462
+Q2,1478,79.962,17.185,0.462,0.502
+Q3,1478,75.419,33.559,0.502,0.549
+Q4 (más desorden),1479,64.918,66.734,0.549,0.938
