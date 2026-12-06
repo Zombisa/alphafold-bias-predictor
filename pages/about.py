@@ -3,7 +3,8 @@ import hashlib
 import sklearn
 import streamlit as st
 
-from config import MASCOT_CREDIT, MODEL_PATH, MODEL_SHA256, THRESHOLD
+from config import (AUTHOR, COURSE, MASCOT_CREDIT, MODEL_PATH, MODEL_SHA256, PROFESSOR, REPO_URL,
+                    THRESHOLD, UNIVERSITY)
 from utils.formatting import pct
 from utils.glossary import FEATURE_NAMES, explain
 from utils.style import eyebrow
@@ -13,6 +14,13 @@ st.title("Sobre esta app")
 st.write("Es un prototipo académico: la etapa final de un proyecto de ciencia de datos (metodología CRISP-DM) "
          "que estudió cuándo AlphaFold tiene poca confianza en sus predicciones para proteínas de humano, ratón y vaca.")
 
+with st.container(border=True):
+    who, course, teacher = st.columns(3)
+    who.markdown(f":material/person: **Hecha por**  \n{AUTHOR}")
+    course.markdown(f":material/school: **Para la clase**  \n{COURSE}" + (f"  \n{UNIVERSITY}" if UNIVERSITY else ""))
+    teacher.markdown(f":material/co_present: **Profesor**  \n{PROFESSOR}")
+    st.caption(f"Código fuente: [{REPO_URL.removeprefix('https://')}]({REPO_URL})")
+
 col1, col2, col3 = st.columns(3)
 with col1.container(border=True):
     st.subheader(":material/database: Con qué aprendió")
@@ -21,7 +29,7 @@ with col1.container(border=True):
 with col2.container(border=True):
     st.subheader(":material/visibility: Qué mira")
     st.write("Datos que salen de la secuencia y de UniProt: "
-             + ", ".join(v.lower() for v in FEATURE_NAMES.values()) + ".")
+             + ", ".join(v[0].lower() + v[1:] for v in FEATURE_NAMES.values()) + ".")
 with col3.container(border=True):
     st.subheader(":material/forest: Cómo decide")
     st.write(explain("modelo") + " Se eligió entre varios porque era el más simple de los que mejor funcionaban.")

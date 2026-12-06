@@ -31,6 +31,13 @@ ASSETS_DIR = BASE_DIR / "assets"
 STYLE_PATH = ASSETS_DIR / "style.css"
 
 BRAND_NAME = "AlphaFold"
+# Credits shown on the "Acerca de" page
+AUTHOR = "Isabela Sánchez Saavedra"
+COURSE = "Electiva de Inteligencia Artificial"
+PROFESSOR = "Nestor Milciades Diaz Marino"
+UNIVERSITY = "Universidad del Cauca"
+REPO_URL = "https://github.com/Zombisa/alphafold-bias-predictor"
+
 BRAND_SUBTITLE = "¿puedo confiar en la forma de esta proteína?"
 
 # Images: put any .png, .svg, .jpg or .webp in assets/ (or assets/stickers/)
