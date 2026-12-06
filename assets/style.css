@@ -105,3 +105,6 @@
 
 /* Small line under the big risk number */
 .result-caption { color: var(--muted); font-size: 0.85rem; margin-top: -0.2rem; margin-bottom: 0.5rem; }
+
+/* Plain-language line under a technical title or metric */
+.plain { color: var(--muted); margin-top: -0.6rem; margin-bottom: 0.8rem; font-size: 0.95rem; }

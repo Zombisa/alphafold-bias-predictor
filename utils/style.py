@@ -87,6 +87,12 @@ def result_card(probability: float, high: bool):
         unsafe_allow_html=True)
 
 
+def section(technical: str, plain: str):
+    """Section title with the technical name, and a plain-language line below for non-experts."""
+    st.subheader(technical)
+    st.markdown(f"<p class='plain'>{plain}</p>", unsafe_allow_html=True)
+
+
 def verdict(kind: str, text: str):
     """Small colored label: kind is "confirmed", "rejected" or "partial"."""
     st.markdown(f"<span class='verdict {kind}'>{escape(text)}</span>", unsafe_allow_html=True)
