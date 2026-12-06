@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from config import BASE_DIR, THRESHOLD
-from utils.batch import MAX_ACCESSIONS, process
+from utils.batch import MAX_ACCESSIONS, parse_accessions, process
 from utils.explain import notes
 from utils.formatting import pct
 from utils.glossary import explain
@@ -12,32 +12,76 @@ from utils.style import empty_state, eyebrow, tip
 model = load_model()
 EXAMPLE = BASE_DIR / "examples" / "batch_accessions.csv"
 
+
+def fill_example():
+    """Puts the example codes in the text box (no need to open GitHub)."""
+    codes, _ = parse_accessions(EXAMPLE.read_text(encoding="utf-8"))
+    st.session_state["pasted_codes"] = "\n".join(codes)
+
+
+def use_uploaded_file():
+    """The last action wins: a new (or removed) file replaces whatever was pasted before."""
+    file = st.session_state.get("batch_file")
+    st.session_state["batch_input"] = None
+    st.session_state["batch_error"] = None
+    if file is not None:
+        try:
+            st.session_state["batch_input"] = pd.read_csv(file)
+        except Exception:
+            st.session_state["batch_error"] = "No pude leer el archivo. Revisa que sea un CSV (se guarda desde Excel con Guardar como → CSV)."
+
 eyebrow("lista de proteínas")
 st.title("Ordena muchas proteínas por riesgo")
-st.write("Sube una lista de proteínas y recíbela ordenada de mayor a menor riesgo. "
+st.write("Pega una lista de proteínas (o sube un archivo) y recíbela ordenada de mayor a menor riesgo. "
          "Las primeras de la lista son las que conviene revisar antes.")
 tip("batch")
 
-with st.expander("Cómo preparar el archivo", icon=":material/help:"):
-    st.markdown(
-        "Un archivo **CSV** (se puede guardar desde Excel con *Guardar como → CSV*) con una de estas dos opciones:\n\n"
-        f"**Opción A, la más fácil:** una sola columna llamada `accession` con los códigos de UniProt, "
-        f"uno por fila (máximo {MAX_ACCESSIONS}). La app busca todo lo demás.\n\n"
-        "**Opción B, si tienes las secuencias:** columnas `secuencia`, `especie` (humano, ratón o vaca), "
-        "`revisada` (si/no) y `tiene_repeats` (si/no). Puedes añadir una columna `id` con un nombre para cada fila."
-    )
-    st.download_button("Descargar un archivo de ejemplo (opción A)", EXAMPLE.read_bytes(),
-                       "ejemplo_proteinas.csv", "text/csv", icon=":material/download:")
+tab_paste, tab_file = st.tabs(["Pegar códigos", "Subir archivo CSV"])
 
-uploaded = st.file_uploader("Sube tu archivo CSV", type="csv")
+with tab_paste:
+    pasted = st.text_area(
+        "Códigos de UniProt", height=160, key="pasted_codes",
+        placeholder="P69905\nQ3UWE8\nP02639\n…",
+        help="Uno por línea, o separados por comas o espacios. Puedes copiarlos de una columna de Excel. "
+             + explain("uniprot"))
+    col_go, col_example = st.columns([1, 3])
+    col_example.button("Probar con un ejemplo", on_click=fill_example, icon=":material/science:",
+                       help="Llena el cuadro con 13 proteínas de ejemplo de humano, ratón y vaca "
+                            "(y una de levadura, para ver qué pasa con otras especies).")
+    if col_go.button("Analizar estas proteínas", type="primary"):
+        codes, ignored = parse_accessions(pasted)
+        if ignored:
+            st.warning(f"No reconocí estos textos como códigos de UniProt y los dejé fuera: {', '.join(ignored[:10])}"
+                       + (f" y {len(ignored) - 10} más" if len(ignored) > 10 else "") + ".")
+        if not codes:
+            st.error("No encontré ningún código de UniProt. Un código se ve así: P69905.")
+        elif len(codes) > MAX_ACCESSIONS:
+            st.error(f"Son {len(codes)} códigos; el máximo es {MAX_ACCESSIONS} por vez.")
+        else:
+            st.session_state["batch_input"] = pd.DataFrame({"accession": codes})
 
-if uploaded is None:
-    empty_state("Sube tu archivo y te digo cuáles proteínas conviene revisar primero.")
+with tab_file:
+    with st.expander("Cómo preparar el archivo", icon=":material/help:"):
+        st.markdown(
+            "Un archivo **CSV** (se puede guardar desde Excel con *Guardar como → CSV*) con una de estas dos opciones:\n\n"
+            f"**Opción A:** una sola columna llamada `accession` con los códigos de UniProt, "
+            f"uno por fila (máximo {MAX_ACCESSIONS}). La app busca todo lo demás.\n\n"
+            "**Opción B, si tienes las secuencias:** columnas `secuencia`, `especie` (humano, ratón o vaca), "
+            "`revisada` (si/no) y `tiene_repeats` (si/no). Puedes añadir una columna `id` con un nombre para cada fila."
+        )
+        st.download_button("Descargar un archivo de ejemplo (opción A)", EXAMPLE.read_bytes(),
+                           "ejemplo_proteinas.csv", "text/csv", icon=":material/download:")
+    st.file_uploader("Sube tu archivo CSV", type="csv", key="batch_file", on_change=use_uploaded_file)
+    if st.session_state.get("batch_error"):
+        st.error(st.session_state["batch_error"])
 
-if uploaded is not None:
+table = st.session_state.get("batch_input")
+if table is None:
+    empty_state("Pega códigos o sube un archivo, y te digo cuáles proteínas conviene revisar primero.")
+else:
     try:
         bar = st.progress(0.0, text="Analizando proteínas...")
-        info, X = process(pd.read_csv(uploaded), progress=lambda f: bar.progress(f, text="Analizando proteínas..."))
+        info, X = process(table, progress=lambda f: bar.progress(f, text="Analizando proteínas..."))
         bar.empty()
     except ValueError as error:
         st.error(str(error))

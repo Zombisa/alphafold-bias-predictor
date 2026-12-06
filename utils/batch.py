@@ -1,4 +1,6 @@
-"""Processes a CSV with many proteins, by sequence or by UniProt accession."""
+"""Processes many proteins (pasted codes or a CSV), by sequence or by UniProt accession."""
+import re
+
 import pandas as pd
 
 from utils.features import build_row, clean_sequence, to_dataframe, validate_sequence
@@ -68,3 +70,25 @@ def process(df: pd.DataFrame, progress=None):
         info.append(item)
 
     return pd.DataFrame(info), (to_dataframe(rows) if rows else pd.DataFrame())
+
+
+# Official UniProt accession format (https://www.uniprot.org/help/accession_numbers)
+ACCESSION_RE = re.compile(r"^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$")
+# Copied along with the codes (column headers, row numbers): skipped without a warning
+HEADER_WORDS = {"ACCESSION", "ENTRY", "ID", "CODIGO", "CÓDIGO", "UNIPROT", "CODE"}
+
+
+def parse_accessions(text: str):
+    """Splits pasted text into UniProt codes. Returns (codes without repeats, pieces that are not codes)."""
+    pieces = [p.strip().upper() for p in re.split(r"[\s,;]+", text or "") if p.strip()]
+    codes, ignored = [], []
+    for piece in pieces:
+        piece = piece.split("-")[0]  # isoform suffix, e.g. P69905-2
+        if piece in HEADER_WORDS or piece.isdigit():
+            continue
+        if ACCESSION_RE.match(piece):
+            if piece not in codes:
+                codes.append(piece)
+        else:
+            ignored.append(piece)
+    return codes, ignored
