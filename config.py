@@ -59,8 +59,7 @@ IMAGES = {
 }
 
 # Credit required by the license of downloaded stickers (shown in "Acerca de").
-# Example for Flaticon: "Stickers: <author> en Flaticon (flaticon.com)". Leave "" if not needed.
-MASCOT_CREDIT = ""
+MASCOT_CREDIT = "Stickers de Kimchi el hámster, tomados de Magnific (magnific.com)."
 
 # One fact per page, said by the mascot. Edit the text freely.
 TIPS = {
