@@ -4,59 +4,60 @@ import sklearn
 import streamlit as st
 
 from config import MASCOT_CREDIT, MODEL_PATH, MODEL_SHA256, THRESHOLD
-from utils.formatting import comma
+from utils.formatting import pct
+from utils.glossary import FEATURE_NAMES, explain
 from utils.style import eyebrow
 
 eyebrow("acerca de")
-st.title("Sobre este prototipo")
-st.write("Prototipo académico que despliega el clasificador de un proyecto CRISP-DM sobre sesgos de "
-         "confianza estructural en AlphaFold para proteínas de humano, ratón y vaca.")
+st.title("Sobre esta app")
+st.write("Es un prototipo académico: la etapa final de un proyecto de ciencia de datos (metodología CRISP-DM) "
+         "que estudió cuándo AlphaFold tiene poca confianza en sus predicciones para proteínas de humano, ratón y vaca.")
 
 col1, col2, col3 = st.columns(3)
 with col1.container(border=True):
-    st.subheader("Datos")
-    st.write("5914 proteínas de UniProtKB con modelo en AlphaFold DB. El objetivo es si el pLDDT "
-             "medio es menor que 70.")
+    st.subheader(":material/database: Con qué aprendió")
+    st.write("Con 5914 proteínas de UniProt de las que ya se conocía la nota de AlphaFold. "
+             "Aprendió a reconocer cuáles tenían una nota menor que 70.")
 with col2.container(border=True):
-    st.subheader("Atributos")
-    st.write("11 atributos calculados solo desde la secuencia y la anotación de UniProt: longitud, "
-             "desorden, hidropatía, carga, entropía, homopolímeros, revisión, repeticiones y especie.")
+    st.subheader(":material/visibility: Qué mira")
+    st.write("Datos que salen de la secuencia y de UniProt: "
+             + ", ".join(v.lower() for v in FEATURE_NAMES.values()) + ".")
 with col3.container(border=True):
-    st.subheader("Modelo")
-    st.write("Random Forest (400 árboles, profundidad 8) elegido en la Fase 4 y evaluado una sola "
-             "vez en el test de la Fase 5.")
+    st.subheader(":material/forest: Cómo decide")
+    st.write(explain("modelo") + " Se eligió entre varios porque era el más simple de los que mejor funcionaban.")
 
-st.subheader("Condiciones de uso")
+st.subheader("Cómo usarla bien")
 st.markdown(
-    "1. Usar el resultado para **priorizar** la validación experimental, no para reemplazarla.\n"
-    f"2. Mantener el umbral de **{comma(THRESHOLD, 3)}**; cambiarlo exige recalcularlo con costos reales.\n"
-    "3. En proteínas **no revisadas**, tratar las alarmas con más cuidado: tienen casi el doble de falsas alarmas.\n"
-    "4. No dar por confiable una proteína no señalada solo porque tiene **poco desorden**: ahí se "
-    "concentran los falsos negativos.\n"
-    "5. Reevaluar el modelo cuando cambie la versión de **AlphaFold DB** o de **UniProt**, y revisar si aumenta "
-    "la representación de *Bos taurus* (plan de monitoreo de la Fase 1)."
+    "1. Úsala para **decidir qué revisar primero**, no para saltarte la comprobación.\n"
+    f"2. El punto de corte ({pct(THRESHOLD)}) está elegido a propósito; no lo cambies sin conocer los costos reales.\n"
+    "3. Si una proteína **no revisada** sale marcada, tómalo con calma: ahí hay más falsas alarmas.\n"
+    "4. Si una proteína con **poco desorden** sale con riesgo bajo, no lo tomes como garantía: "
+    "ahí se escapan la mayoría de los casos.\n"
+    "5. Úsala solo con proteínas de **humano, ratón o vaca**."
 )
 
-st.subheader("Limitaciones")
+st.subheader("Lo que no puede hacer")
 st.markdown(
-    "- Solo humano, ratón y vaca, y solo proteínas con modelo en AlphaFold DB.\n"
-    "- Precisión moderada (0,56): cerca de la mitad de las alarmas son falsas.\n"
-    "- Los atributos de desorden son propensiones de composición, no desorden medido por residuo.\n"
-    "- No predice el valor exacto del pLDDT: la regresión no alcanzó los criterios y no se despliega."
+    "- No sirve para otras especies ni para proteínas que no estén en AlphaFold DB.\n"
+    "- Casi la mitad de las proteínas que marca son falsas alarmas.\n"
+    "- El desorden se estima por los tipos de aminoácidos, no se mide directamente.\n"
+    "- No dice la nota exacta de AlphaFold: se intentó, pero el error era demasiado grande."
 )
 
 st.subheader("Mantenimiento")
 st.markdown(
-    "- **Monitoreo:** con cada lote nuevo de pLDDT conocido, usar la página *Monitoreo*.\n"
-    "- **Reentrenamiento:** repetir las Fases 3 a 5, reemplazar los archivos de `models/` y "
-    "actualizar el hash en `config.py`.\n"
-    "- **Mejora prevista:** atributos de homología y alineamiento."
+    "- **Comprobar que sigue funcionando:** cada vez que salga una versión nueva de AlphaFold DB o de UniProt, "
+    "usar la página *Monitoreo* con proteínas nuevas, y revisar si aumentó la cantidad de proteínas de vaca.\n"
+    "- **Reentrenar:** si el monitoreo lo indica, repetir la preparación, el entrenamiento y la evaluación, "
+    "reemplazar los archivos de `models/` y actualizar la huella en `config.py`.\n"
+    "- **Próxima mejora:** añadir datos de proteínas parecidas (homología), que ayudarían con los casos que hoy se escapan."
 )
 
 with st.expander("Información técnica"):
     file_hash = hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest()
-    status = "coincide con el de la Fase 5" if file_hash == MODEL_SHA256 else "NO coincide: el archivo cambió"
-    st.markdown(f"- scikit-learn {sklearn.__version__} (el modelo se guardó con 1.6.1)\n"
+    status = "coincide con el modelo evaluado" if file_hash == MODEL_SHA256 else "NO coincide: el archivo cambió"
+    st.markdown(f"- Modelo: Random Forest (400 árboles, profundidad máxima 8), punto de corte {THRESHOLD:.3f}\n"
+                f"- scikit-learn {sklearn.__version__} (el modelo se guardó con 1.6.1)\n"
                 f"- Huella SHA-256 del modelo: `{file_hash[:16]}…`, **{status}**\n"
                 "- Fuentes: UniProtKB y AlphaFold DB (licencia CC BY 4.0)")
 

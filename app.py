@@ -10,9 +10,10 @@ top_brand()
 
 pages = st.navigation([
     st.Page("pages/home.py", title="Inicio", icon=":material/home:", default=True),
-    st.Page("pages/predict.py", title="Predicción individual", icon=":material/science:"),
-    st.Page("pages/batch.py", title="Predicción por lote", icon=":material/table_view:"),
-    st.Page("pages/performance.py", title="Desempeño del modelo", icon=":material/monitoring:"),
+    st.Page("pages/guide.py", title="Guía", icon=":material/menu_book:"),
+    st.Page("pages/predict.py", title="Una proteína", icon=":material/science:"),
+    st.Page("pages/batch.py", title="Lista de proteínas", icon=":material/table_view:"),
+    st.Page("pages/performance.py", title="¿Qué tan bien funciona?", icon=":material/monitoring:"),
     st.Page("pages/findings.py", title="Hallazgos", icon=":material/lightbulb:"),
     st.Page("pages/monitoring.py", title="Monitoreo", icon=":material/fact_check:"),
     st.Page("pages/about.py", title="Acerca de", icon=":material/info:"),

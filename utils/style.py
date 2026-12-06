@@ -7,7 +7,7 @@ from pathlib import Path
 import streamlit as st
 
 from config import BRAND_NAME, BRAND_SUBTITLE, IMAGES, STYLE_PATH, THRESHOLD, TIPS
-from utils.formatting import comma
+from utils.formatting import comma, pct
 
 MIME = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
         ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif"}
@@ -31,7 +31,7 @@ def top_brand():
     st.markdown(
         f"<div class='brand-row'><div><span class='brand'>{BRAND_NAME}</span>"
         f"<span class='brand-sub'>{BRAND_SUBTITLE}</span></div>"
-        f"<div class='brand-card'>Random Forest · Fase 5 · umbral {comma(THRESHOLD, 3)}</div></div>",
+        f"<div class='brand-card'>Prototipo académico · humano, ratón y vaca</div></div>",
         unsafe_allow_html=True)
 
 
@@ -68,11 +68,21 @@ def empty_state(text: str):
 
 
 def result_card(probability: float, high: bool):
-    label, note, kind = (("Prioridad alta", "probable confianza baja: conviene validarla", "high") if high
-                         else ("Sin señal", "no sale priorizada para validación", "low"))
+    """Big risk number with a plain-language verdict."""
+    # Near the cut-off, show two decimals so "21 %" never appears next to "menor que 21 %"
+    d = 2 if abs(probability - THRESHOLD) < 0.01 else 0
+    if high:
+        label, note, kind = ("Revisar primero",
+                             f"El riesgo es de {pct(THRESHOLD, d)} o más. Puede que la forma que predijo AlphaFold "
+                             "no sea fiable: compruébala antes de usarla.", "high")
+    else:
+        label, note, kind = ("Riesgo bajo",
+                             f"El riesgo es menor que {pct(THRESHOLD, d)}, así que no hace falta revisarla primero. "
+                             "Aun así, no es una garantía: de cada 10 proteínas con problemas, el modelo no reconoce 1.", "low")
     st.markdown(
         f"<div class='result {kind}'><div class='result-label'>{label}</div>"
-        f"<div class='result-value'>{comma(probability)}</div>"
+        f"<div class='result-value'>{pct(probability, d)}</div>"
+        f"<div class='result-caption'>de probabilidad de que AlphaFold tenga poca confianza en esta proteína</div>"
         f"<div class='result-note'>{note}</div></div>",
         unsafe_allow_html=True)
 

@@ -17,13 +17,13 @@ def parse_yes_no(value) -> bool:
         return True
     if text in NO:
         return False
-    raise ValueError(f"valor '{value}' no reconocido (usa si/no)")
+    raise ValueError(f"no entendí '{value}': escribe si o no")
 
 
 def parse_species(value) -> str:
     species = SPECIES_ALIASES.get(str(value).strip().lower())
     if species is None:
-        raise ValueError(f"especie '{value}' fuera del alcance (solo humano, ratón o vaca)")
+        raise ValueError(f"la especie '{value}' no está incluida (solo humano, ratón o vaca)")
     return species
 
 
@@ -37,7 +37,8 @@ def process(df: pd.DataFrame, progress=None):
         if len(df) > MAX_ACCESSIONS:
             raise ValueError(f"Máximo {MAX_ACCESSIONS} códigos por archivo.")
     else:
-        raise ValueError("El archivo necesita una columna 'secuencia' o una columna 'accession'.")
+        raise ValueError("No encontré la columna con las proteínas. El archivo necesita una columna llamada 'accession' "
+                         "(con códigos de UniProt) o una llamada 'secuencia'. Mira «Cómo preparar el archivo».")
 
     info, rows = [], []
     for i, record in enumerate(df.to_dict("records")):

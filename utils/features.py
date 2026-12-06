@@ -36,15 +36,15 @@ def clean_sequence(text: str) -> str:
 def validate_sequence(seq: str) -> list:
     """Returns a list of user-facing problems (empty if the sequence is usable)."""
     if not seq:
-        return ["La secuencia está vacía."]
+        return ["No hay secuencia: pega las letras de la proteína."]
     problems = []
     if set(seq) <= set("ACGTUN"):
-        problems.append("Parece una secuencia de ADN/ARN; el modelo necesita aminoácidos.")
+        problems.append("Esto parece ADN o ARN (solo letras A, C, G, T o U). La app necesita la secuencia de la proteína, que usa 20 letras distintas.")
     if len(seq) < MIN_LENGTH:
-        problems.append(f"La secuencia tiene {len(seq)} aminoácidos; el mínimo es {MIN_LENGTH}.")
+        problems.append(f"La secuencia es muy corta ({len(seq)} letras): se necesitan al menos {MIN_LENGTH}.")
     non_standard = sum(aa not in KD for aa in seq) / len(seq)
     if non_standard > 0.05:
-        problems.append("Más del 5 % de las letras no son aminoácidos estándar.")
+        problems.append("Más del 5 % de las letras no corresponden a aminoácidos. Revisa que hayas pegado una proteína completa.")
     return problems
 
 

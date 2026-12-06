@@ -31,7 +31,7 @@ ASSETS_DIR = BASE_DIR / "assets"
 STYLE_PATH = ASSETS_DIR / "style.css"
 
 BRAND_NAME = "AlphaFold"
-BRAND_SUBTITLE = "predictor de confianza baja"
+BRAND_SUBTITLE = "¿puedo confiar en la forma de esta proteína?"
 
 # Images: put any .png, .svg, .jpg or .webp in assets/ (or assets/stickers/)
 # and point to it here. Each spot can use a different sticker.
@@ -48,6 +48,7 @@ IMAGES = {
     "tip_performance": STICKERS / "hamster_bar_chart.png",
     "tip_monitoring": STICKERS / "hamster_gears_checklist.png",
     "tip_findings": STICKERS / "hamster_report.png",
+    "tip_guide": STICKERS / "hamster_teacher.png",
 }
 
 # Credit required by the license of downloaded stickers (shown in "Acerca de").
@@ -56,12 +57,13 @@ MASCOT_CREDIT = ""
 
 # One fact per page, said by the mascot. Edit the text freely.
 TIPS = {
-    "home": "validando el 30 % de mayor riesgo se captura el 61 % de las proteínas de confianza baja; al azar, solo el 30 %.",
-    "predict": "21 de los 30 falsos negativos del test tenían poco desorden: si una proteína no sale señalada, revísala igual.",
-    "batch": "en el test, el 92 % de las proteínas del top 10 % de riesgo tenían confianza baja de verdad.",
-    "performance": "el desorden pesa cuatro veces más que la longitud; la especie casi no aporta.",
-    "findings": "la vaca era la especie que esperábamos peor, y resultó la que tiene menos proteínas de confianza baja.",
-    "monitoring": "con el test de la Fase 5, esta página reproduce exactamente AUC-ROC 0,852.",
+    "home": "si solo puedes revisar 3 de cada 10 proteínas, siguiendo el orden de la app encuentras el doble de casos problemáticos que eligiendo al azar.",
+    "guide": "AlphaFold le pone una nota de confianza a cada proteína. Esta app intenta adivinar esa nota antes de mirarla.",
+    "predict": "si una proteína sale con riesgo bajo pero tiene poco desorden, revísala igual: ahí es donde el modelo más se equivoca.",
+    "batch": "de las proteínas que quedan en el primer 10 % de la lista, 9 de cada 10 de verdad tienen confianza baja.",
+    "performance": "el desorden pesa cuatro veces más que cualquier otro dato; la especie casi no importa.",
+    "findings": "creíamos que AlphaFold fallaría más con la vaca, y resultó ser la especie con menos problemas.",
+    "monitoring": "si subes el archivo de ejemplo, la app debe dar exactamente los mismos resultados que en la evaluación original.",
 }
 
 # Chart colors (model vs. random baseline in the gain curve)

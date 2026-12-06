@@ -1,30 +1,39 @@
 import streamlit as st
 
-from config import THRESHOLD
-from utils.formatting import comma
+from config import PHASE5_SUMMARY
+from utils.formatting import pct
+from utils.glossary import explain
 from utils.style import beads, hero, tip
 
-hero("AlphaFold · predictor de confianza",
-     "Mira la secuencia antes de confiar en el plegamiento.",
-     "Estima, solo con la secuencia, la probabilidad de que AlphaFold le asigne a una proteína de "
-     "humano, ratón o vaca una confianza baja (pLDDT medio &lt; 70).")
+clf = PHASE5_SUMMARY["clasificacion"]
 
-col1, col2, col3, col4 = st.columns(4)
-col1.metric("AUC-ROC en test", "0,852", help="IC 95 %: 0,823 – 0,878. Criterio de la Fase 1: ≥ 0,80.")
-col2.metric("Recall", "0,90", help="De cada 10 proteínas de confianza baja, el modelo señala 9.")
-col3.metric("Precisión", "0,56", help="De cada 10 alarmas, algo menos de 6 son reales.")
-col4.metric("Umbral", comma(THRESHOLD, 3), help="Se señala la proteína si su probabilidad es igual o mayor.")
+hero("AlphaFold · ¿puedo confiar en esta forma?",
+     "Antes de usar una proteína de AlphaFold, mira su riesgo.",
+     "AlphaFold predice la forma 3D de las proteínas, pero no siempre acierta. Esta app estima, "
+     "solo con la secuencia, qué tan probable es que AlphaFold tenga poca confianza en una proteína "
+     "de humano, ratón o vaca, para que sepas cuáles revisar primero.")
+
+st.page_link("pages/guide.py", label="¿Primera vez? Lee la guía de 1 minuto", icon=":material/menu_book:")
+
+st.markdown("#### Qué tan bien funciona, en proteínas que nunca había visto")
+col1, col2, col3 = st.columns(3)
+col1.metric("Encuentra", f"9 de cada 10", help=explain("detecta") + f" Valor exacto: {pct(clf['Recall'], 1)}.")
+col2.metric("De las que marca, aciertan", f"{pct(clf['Precisión'])}",
+            help=explain("aciertos"))
+col3.metric("Ordena mejor que el azar", "2,2 veces",
+            help="Revisando primero las de mayor riesgo, encuentras el doble de casos que eligiendo al azar. "
+                 + explain("ordena"))
 
 tip("home")
 beads()
 
 col1, col2, col3 = st.columns(3, gap="large")
 with col1:
-    st.markdown("### :material/biotech: Prioriza")
-    st.write("Ordena proteínas por riesgo para decidir cuáles validar primero en el laboratorio.")
+    st.markdown("### :material/biotech: Para qué sirve")
+    st.write("Para decidir qué proteínas comprobar primero en el laboratorio, cuando no se pueden revisar todas.")
 with col2:
-    st.markdown("### :material/genetics: Desde la secuencia")
-    st.write("Solo necesita el código de UniProt o la secuencia, con su especie, revisión y repeticiones.")
+    st.markdown("### :material/genetics: Qué necesita")
+    st.write("El código de la proteína en UniProt (por ejemplo P69905), o su secuencia de letras y su especie.")
 with col3:
     st.markdown("### :material/block: Lo que no hace")
-    st.write("No predice el valor exacto del pLDDT ni reemplaza la validación experimental.")
+    st.write("No dice la nota exacta de AlphaFold ni reemplaza la comprobación: ordena por riesgo.")

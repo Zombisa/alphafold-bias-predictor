@@ -102,3 +102,6 @@
 .verdict.confirmed { color: var(--green-soft); background: var(--green-bg); border-color: var(--green); }
 .verdict.rejected { color: var(--caramel); background: var(--surface-2); border-color: var(--caramel); }
 .verdict.partial { color: var(--pink-soft); background: var(--pink-bg); border-color: var(--pink); }
+
+/* Small line under the big risk number */
+.result-caption { color: var(--muted); font-size: 0.85rem; margin-top: -0.2rem; margin-bottom: 0.5rem; }

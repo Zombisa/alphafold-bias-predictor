@@ -1,35 +1,43 @@
 import pandas as pd
 import streamlit as st
 
-from config import LOW_DISORDER_MAX, THRESHOLD
+from config import BASE_DIR, THRESHOLD
 from utils.batch import MAX_ACCESSIONS, process
+from utils.explain import notes
+from utils.formatting import pct
+from utils.glossary import explain
 from utils.model import load_model
 from utils.style import empty_state, eyebrow, tip
 
 model = load_model()
+EXAMPLE = BASE_DIR / "examples" / "batch_accessions.csv"
 
-eyebrow("predicción por lote")
+eyebrow("lista de proteínas")
 st.title("Ordena muchas proteínas por riesgo")
-st.write("Sube un CSV y descarga la lista ordenada de mayor a menor riesgo: "
-         "las primeras son las que conviene validar antes.")
+st.write("Sube una lista de proteínas y recíbela ordenada de mayor a menor riesgo. "
+         "Las primeras de la lista son las que conviene revisar antes.")
 tip("batch")
 
-with st.expander("Formato del archivo"):
+with st.expander("Cómo preparar el archivo", icon=":material/help:"):
     st.markdown(
-        f"**Opción A, por código:** una columna `accession` (máximo {MAX_ACCESSIONS} códigos).\n\n"
-        "**Opción B, por secuencia:** columnas `secuencia`, `especie` (humano, ratón o vaca), "
-        "`revisada` (si/no) y `tiene_repeats` (si/no). La columna `id` es opcional."
+        "Un archivo **CSV** (se puede guardar desde Excel con *Guardar como → CSV*) con una de estas dos opciones:\n\n"
+        f"**Opción A, la más fácil:** una sola columna llamada `accession` con los códigos de UniProt, "
+        f"uno por fila (máximo {MAX_ACCESSIONS}). La app busca todo lo demás.\n\n"
+        "**Opción B, si tienes las secuencias:** columnas `secuencia`, `especie` (humano, ratón o vaca), "
+        "`revisada` (si/no) y `tiene_repeats` (si/no). Puedes añadir una columna `id` con un nombre para cada fila."
     )
+    st.download_button("Descargar un archivo de ejemplo (opción A)", EXAMPLE.read_bytes(),
+                       "ejemplo_proteinas.csv", "text/csv", icon=":material/download:")
 
-uploaded = st.file_uploader("Archivo CSV", type="csv")
+uploaded = st.file_uploader("Sube tu archivo CSV", type="csv")
 
 if uploaded is None:
-    empty_state("Sube tu CSV y te digo cuáles proteínas conviene revisar primero.")
+    empty_state("Sube tu archivo y te digo cuáles proteínas conviene revisar primero.")
 
 if uploaded is not None:
     try:
-        bar = st.progress(0.0, text="Procesando proteínas...")
-        info, X = process(pd.read_csv(uploaded), progress=lambda f: bar.progress(f, text="Procesando proteínas..."))
+        bar = st.progress(0.0, text="Analizando proteínas...")
+        info, X = process(pd.read_csv(uploaded), progress=lambda f: bar.progress(f, text="Analizando proteínas..."))
         bar.empty()
     except ValueError as error:
         st.error(str(error))
@@ -38,31 +46,43 @@ if uploaded is not None:
     errors = info[info["error"].notna()]
     results = info[info["error"].isna()].drop(columns="error")
     if results.empty:
-        st.error("Ninguna fila se pudo procesar.")
-        st.dataframe(errors, hide_index=True)
+        st.error("No se pudo analizar ninguna fila. Abajo está el motivo de cada una.")
+        st.dataframe(errors[["id", "error"]], hide_index=True)
         st.stop()
 
-    results["probabilidad"] = model.predict_proba(X)[:, 1]
-    results["prioridad"] = results["probabilidad"].ge(THRESHOLD).map({True: "Alta", False: "Sin señal"})
-    results["advertencia"] = ""
-    results.loc[results["prioridad"].eq("Alta") & results["revisada"].eq("no"),
-                "advertencia"] = "No revisada: más falsas alarmas"
-    results.loc[results["prioridad"].eq("Sin señal") & results["desorden"].lt(LOW_DISORDER_MAX),
-                "advertencia"] = "Poco desorden: posible falso negativo"
-    results = results.sort_values("probabilidad", ascending=False).drop(columns="desorden")
-    results.insert(0, "orden", range(1, len(results) + 1))
+    proba = model.predict_proba(X)[:, 1]
+    results["revisar primero"] = ["Sí" if pr >= THRESHOLD else "No" for pr in proba]
+    results["ojo"] = ["; ".join(notes(pr, rev == "sí", dis, short=True))
+                      for pr, rev, dis in zip(proba, results["revisada"], results["desorden"])]
+    results["riesgo"] = (proba * 100).round().astype(int)  # shown as a whole percentage
+    results = (results.assign(_p=proba).sort_values("_p", ascending=False)
+               .drop(columns=["_p", "desorden"]))
+    results.insert(0, "puesto", range(1, len(results) + 1))
+    results = results.rename(columns={"id": "proteína", "longitud": "aminoácidos"})
+    last = ["riesgo", "revisar primero", "ojo"]
+    results = results[[c for c in results.columns if c not in last] + last]
 
+    n_high = int(results["revisar primero"].eq("Sí").sum())
     col1, col2, col3 = st.columns(3)
-    col1.metric("Evaluadas", len(results))
-    col2.metric("Prioridad alta", int(results["prioridad"].eq("Alta").sum()))
-    col3.metric("Con error", len(errors))
+    col1.metric("Proteínas analizadas", len(results))
+    col2.metric("Para revisar primero", n_high, help=f"Las que tienen un riesgo de {pct(THRESHOLD)} o más. "
+                + explain("corte"))
+    col3.metric("No se pudieron analizar", len(errors), help="Mira el motivo al final de la página.")
+    st.write(f"**Cómo leer la tabla:** las proteínas están ordenadas de mayor a menor riesgo. "
+             f"Las {n_high} primeras superan el punto de corte ({pct(THRESHOLD)}) y conviene comprobar su forma "
+             "antes de usarla. La columna **ojo** avisa cuando el resultado es menos fiable.")
 
-    st.dataframe(results, hide_index=True, width="stretch",
-                 column_config={"probabilidad": st.column_config.ProgressColumn(
-                     "probabilidad", min_value=0.0, max_value=1.0, format="%.2f")})
-    st.download_button("Descargar resultados (CSV)", results.to_csv(index=False).encode("utf-8"),
-                       "predicciones.csv", "text/csv", type="primary")
+    st.dataframe(results, hide_index=True, width="stretch", column_config={
+        "puesto": st.column_config.NumberColumn("puesto", help="1 = la de mayor riesgo"),
+        "riesgo": st.column_config.ProgressColumn("riesgo", min_value=0, max_value=100, format="%d %%",
+                                                  help=explain("riesgo")),
+        "revisada": st.column_config.TextColumn("revisada", help=explain("revisada")),
+        "revisar primero": st.column_config.TextColumn("revisar primero", help=explain("corte")),
+        "ojo": st.column_config.TextColumn("ojo", help="Casos en los que el modelo se equivoca más seguido."),
+    })
+    st.download_button("Descargar la lista ordenada (CSV)", results.to_csv(index=False).encode("utf-8"),
+                       "proteinas_por_riesgo.csv", "text/csv", type="primary", icon=":material/download:")
 
     if not errors.empty:
-        with st.expander(f"Filas con error ({len(errors)})"):
-            st.dataframe(errors[["id", "error"]], hide_index=True)
+        with st.expander(f"Proteínas que no se pudieron analizar ({len(errors)})"):
+            st.dataframe(errors[["id", "error"]].rename(columns={"id": "proteína", "error": "motivo"}), hide_index=True)

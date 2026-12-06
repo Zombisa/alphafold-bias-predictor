@@ -19,103 +19,114 @@ def p_text(p):
 
 
 eyebrow("hallazgos")
-st.title("Lo que respondimos")
-st.write(f"Las preguntas que planteamos en la Fase 1, respondidas con las {n_total} proteínas del proyecto. "
-         "Algunas hipótesis se confirmaron y otras salieron al revés: las dos cosas son resultados.")
+st.title("¿Qué descubrimos?")
+st.write(f"Antes de construir la app nos hicimos tres preguntas sobre cuándo AlphaFold tiene poca confianza. "
+         f"Estas son las respuestas, con las {n_total} proteínas del proyecto. Dos de nuestras ideas iniciales "
+         "resultaron falsas, y eso también es un resultado.")
 tip("findings")
 
 # 1. Species
 with st.container(border=True):
-    verdict("rejected", "Se rechaza")
-    st.subheader("¿AlphaFold confía menos en la vaca que en humano y ratón?")
-    st.write("No. La vaca, la especie menos representada, es la que tiene **menos** proteínas de confianza baja.")
+    verdict("rejected", "Nuestra idea era falsa")
+    st.subheader("¿AlphaFold se equivoca más con la vaca?")
+    st.write("Pensábamos que sí, porque hay muchos menos datos de vaca que de humano o ratón. "
+             "Pero es al revés: la vaca es la especie con **menos** proteínas de confianza baja.")
     left, right = st.columns(2, gap="large")
     with left:
         table = pd.DataFrame(sp["tabla"]).set_index("especie")
         cols = st.columns(3)
         for col, (name, row) in zip(cols, table.iterrows()):
-            col.metric(name, f"{comma(row['pct_baja'], 1)} %", help=f"pLDDT medio {comma(row['plddt_medio'], 1)}")
-        st.caption("Porcentaje de proteínas con confianza baja (pLDDT medio < 70).")
-        low, high = sp["vaca_or_ic"]
-        st.write(f"Comparando proteínas con el mismo desorden, longitud y revisión, la vaca tiene "
-                 f"**{comma((1 - sp['vaca_or']) * 100, 0)} % menos** probabilidad de confianza baja que el humano "
-                 f"(OR {comma(sp['vaca_or'])}, IC 95 % {comma(low)}–{comma(high)}, {p_text(sp['vaca_or_p'])}). "
-                 "La diferencia es real, pero en la dirección contraria a la hipótesis.")
+            col.metric(name, f"{comma(row['pct_baja'], 0)} %",
+                       help=f"Nota media de AlphaFold: {comma(row['plddt_medio'], 1)} de 100.")
+        st.caption("Porcentaje de proteínas de cada especie con confianza baja.")
+        st.write("Lo que más importa no es la especie, sino si la proteína está **revisada** por un experto en "
+                 "UniProt: en la vaca, las revisadas casi nunca tienen confianza baja (gráfico).")
     with right:
         review = pd.DataFrame(sp["por_revision"]).set_index("especie")
         st.bar_chart(review, stack=False, color=[CHART_COLORS["model"], CHART_COLORS["random"]],
                      y_label="% con confianza baja")
-        st.caption("Lo que más separa a las especies es si la entrada está revisada en UniProt: "
-                   "en la vaca, las revisadas casi nunca tienen confianza baja.")
+    with st.expander("Detalle técnico"):
+        low, high = sp["vaca_or_ic"]
+        st.write(f"Regresión logística ajustada por desorden, longitud, revisión y repeticiones: la vaca tiene "
+                 f"{comma((1 - sp['vaca_or']) * 100, 0)} % menos probabilidad de confianza baja que el humano "
+                 f"(OR {comma(sp['vaca_or'])}, IC 95 % {comma(low)}–{comma(high)}, {p_text(sp['vaca_or_p'])}).")
 
 # 2. Disorder
 with st.container(border=True):
-    verdict("confirmed", "Se confirma")
-    st.subheader("¿Cuánto baja el pLDDT por cada 10 % más de desorden?")
-    left, right = st.columns([1, 1], gap="large")
+    verdict("confirmed", "Nuestra idea era cierta")
+    st.subheader("¿Las proteínas «desordenadas» confunden a AlphaFold?")
+    st.write("Sí, y es lo que más influye. Las partes desordenadas de una proteína no tienen una forma fija, "
+             "como un hilo suelto, así que AlphaFold no puede predecir una forma que no existe.")
+    left, right = st.columns(2, gap="large")
     with left:
         drop = -dis["pendiente_10pp"]
-        low, high = (-v for v in reversed(dis["pendiente_10pp_ic"]))
-        st.metric("Caída por cada +10 puntos de desorden", f"{comma(drop, 1)} puntos de pLDDT",
-                  help=f"IC 95 %: {comma(low, 1)}–{comma(high, 1)}. Con los demás atributos fijos: "
-                       f"{comma(-dis['pendiente_ajustada_10pp'], 1)}.")
-        st.write(f"Equivale a un **{comma(drop / dis['plddt_medio'] * 100, 0)} %** del pLDDT medio "
-                 f"({comma(dis['plddt_medio'], 1)}). Es el factor más fuerte del proyecto: pesa cuatro veces más "
-                 "que la longitud en el modelo.")
-        st.caption("El desorden se mide como la fracción de aminoácidos que favorecen el desorden (A, R, G, Q, S, P, E, K), "
-                   f"una aproximación calculada desde la secuencia. En los datos casi todas están entre 43 % y 58 %, "
-                   "así que 10 puntos es un salto grande.")
+        st.metric("Por cada 10 % más de desorden, la nota de AlphaFold baja", f"{comma(drop, 1)} puntos",
+                  help="Sobre una nota de 0 a 100. Si se descuentan los demás datos de la proteína, que "
+                       "comparten parte del efecto, baja unos 5,6 puntos.")
+        st.write("Entre las proteínas con menos desorden, solo 13 de cada 100 tienen confianza baja. "
+                 "Entre las que tienen más, **67 de cada 100**.")
     with right:
         quart = pd.read_csv(DATA_DIR / "desorden_cuartiles.csv")
-        quart["cuartil"] = quart["cuartil_desorden"].str.split(" ").str[0]
-        st.bar_chart(quart.set_index("cuartil")["pct_severa"], color=CHART_COLORS["model"],
-                     x_label="Cuartil de desorden (Q1 = menos)", y_label="% con confianza baja")
-        st.caption("Del cuartil con menos desorden al de más, la confianza baja pasa de 13 % a 67 %.")
+        quart["desorden"] = ["1 · Bajo", "2 · Medio-bajo", "3 · Medio-alto", "4 · Alto"]
+        st.bar_chart(quart.set_index("desorden")["pct_severa"], color=CHART_COLORS["model"],
+                     x_label="Nivel de desorden", y_label="% con confianza baja")
+    with st.expander("Detalle técnico"):
+        low, high = (-v for v in reversed(dis["pendiente_10pp_ic"]))
+        st.write(f"Pendiente de la regresión lineal del pLDDT medio sobre la fracción de aminoácidos que favorecen el "
+                 f"desorden (A, R, G, Q, S, P, E, K): −{comma(drop, 1)} por cada +0,10 (IC 95 % {comma(low, 1)}–"
+                 f"{comma(high, 1)}), un {comma(drop / dis['plddt_medio'] * 100, 0)} % del pLDDT medio. "
+                 "Ajustada por los 11 atributos (Fase 5): −5,6. Es una propensión de composición, no desorden "
+                 "medido residuo a residuo.")
 
 # 3. Tandem repeats
 with st.container(border=True):
-    verdict("rejected", "Se rechaza")
-    st.subheader("¿Las proteínas con repeticiones en tándem tienen un error más variable?")
-    st.write(f"No. Las {rep['n_con']} proteínas con repeticiones varían **menos**: su dispersión del pLDDT es "
-             f"{comma(rep['de_con'], 1)} frente a {comma(rep['de_sin'], 1)} en las demás, y sigue siendo menor al "
-             f"descontar el desorden y la especie ({p_text(rep['levene_resid_p'])}). Tampoco bajan la confianza: "
-             f"con lo demás igual, su efecto es de {comma(rep['efecto_ajustado_puntos'], 1)} puntos y no es "
-             f"significativo ({p_text(rep['efecto_ajustado_p'])}). Por eso casi no pesan en el modelo.")
+    verdict("rejected", "Nuestra idea era falsa")
+    st.subheader("¿Las proteínas con fragmentos repetidos hacen fallar más al modelo?")
+    st.write(f"No. Solo {rep['n_con']} proteínas tienen repeticiones anotadas, y en ellas los resultados son "
+             "incluso **más estables** que en las demás. Por eso este dato casi no cambia el riesgo.")
+    with st.expander("Detalle técnico"):
+        st.write(f"Desviación estándar del pLDDT: {comma(rep['de_con'], 1)} con repeticiones frente a "
+                 f"{comma(rep['de_sin'], 1)} sin ellas (residuos ajustados, Levene {p_text(rep['levene_resid_p'])}). "
+                 "En el test de la Fase 5 el error también varió menos (8,2 frente a 11,0; p = 0,015). "
+                 "Las repeticiones de UniProt suelen ser dominios estructurados, no regiones desordenadas.")
 
-# 4. Business and technical criteria
+# 4. Goals
 beads()
-st.subheader("¿Se cumplieron los criterios de éxito?")
+st.subheader("¿Logramos lo que nos propusimos?")
 n_test = clf["TP"] + clf["FP"] + clf["FN"] + clf["TN"]
 saved = 1 - (clf["TP"] + clf["FP"]) / n_test
 criteria = pd.DataFrame([
-    ["Negocio", "Reducir ~45 % las validaciones", f"{comma(saved * 100, 0)} % menos, capturando el {comma(clf['Recall'] * 100, 0)} %", "Casi"],
-    ["Clasificación", "AUC-ROC ≥ 0,80", comma(clf["AUC-ROC"], 3), "Sí"],
-    ["Regresión", "R² ≥ 0,70", comma(reg["R2"], 3), "No"],
-    ["Regresión", "MAE ≤ 5,0", comma(reg["MAE"], 2), "No"],
-    ["Regresión", "RMSE ≤ 7,5", comma(reg["RMSE"], 2), "No"],
-], columns=["Tipo", "Criterio de la Fase 1", "Resultado", "¿Cumple?"])
+    ["Distinguir bien las proteínas de confianza baja (capacidad de distinguir ≥ 0,80)",
+     comma(clf["AUC-ROC"], 2), "Sí"],
+    ["Ahorrar un 45 % en comprobaciones de laboratorio",
+     f"{comma(saved * 100, 0)} % menos comprobaciones, pero solo entre 27 % y 40 % de ahorro según los costos estimados",
+     "No"],
+    ["Predecir la nota exacta de AlphaFold con un error de 5 puntos o menos",
+     f"Error medio de {comma(reg['MAE'], 1)} puntos", "No"],
+], columns=["Meta", "Resultado", "¿Se logró?"])
 st.dataframe(criteria, hide_index=True)
-st.caption(f"Validar solo las {clf['TP'] + clf['FP']} proteínas señaladas en lugar de las {n_test} del test evita "
-           f"{n_test - clf['TP'] - clf['FP']} validaciones; el costo es dejar pasar {clf['FN']} de confianza baja. "
-           "Por eso se despliega el clasificador y no la regresión.")
+st.caption(f"Revisando solo las {clf['TP'] + clf['FP']} proteínas marcadas, en lugar de las {n_test}, se evitan "
+           f"{n_test - clf['TP'] - clf['FP']} comprobaciones, pero se escapan {clf['FN']} casos de confianza baja. "
+           "Ese costo hace que el ahorro real quede por debajo de la meta. Por eso la app ordena por riesgo, "
+           "pero no dice la nota exacta.")
 
 # 5. Who can use it
 beads()
-st.subheader("Para qué sirve esto en la práctica")
+st.subheader("¿A quién le sirve?")
 c1, c2, c3 = st.columns(3)
-c1.markdown("**:material/science: Antes de un ensayo**  \nPriorizar qué estructuras validar en el laboratorio, "
-            "donde caracterizar una proteína cuesta entre USD 30 000 y 50 000.")
-c2.markdown("**:material/medication: Dianas terapéuticas**  \nRevisar la confianza antes de diseñar fármacos, "
-            "también en especies no modelo como la vaca.")
-c3.markdown("**:material/agriculture: Biotecnología agrícola y veterinaria**  \nEn la vaca, AlphaFold no salió "
-            "peor: el riesgo depende más del desorden y de si la entrada está revisada.")
+c1.markdown("**:material/science: Laboratorios**  \nPara decidir qué proteínas comprobar primero, cuando comprobar "
+            "una sola puede costar entre USD 30 000 y 50 000.")
+c2.markdown("**:material/medication: Desarrollo de medicamentos**  \nPara revisar la forma de una proteína antes "
+            "de diseñar un fármaco que se le una.")
+c3.markdown("**:material/agriculture: Investigación veterinaria y agrícola**  \nEn la vaca, AlphaFold no salió "
+            "peor: el riesgo depende más del desorden y de si la proteína está revisada.")
 
 with st.expander("Cuidado al leer estos números"):
     st.markdown(
-        "- Muchas proteínas son el mismo gen en las tres especies, así que no son del todo independientes: "
-        "los valores p son optimistas. Las diferencias grandes (desorden) no cambian; las pequeñas (especie) "
-        "deben leerse con cautela.\n"
-        "- Humano, ratón y vaca son mamíferos cercanos. Para hablar de distancia evolutiva en general "
-        "harían falta especies lejanas (levaduras, plantas, bacterias).\n"
-        "- El desorden es una aproximación desde la secuencia, no la anotación de MobiDB planeada en la Fase 1.\n"
-        "- Cálculos reproducibles con `scripts/compute_findings.py`.")
+        "- Muchas proteínas son «la misma» en las tres especies (el mismo gen), así que no son del todo "
+        "independientes. Las diferencias grandes, como la del desorden, son sólidas; las pequeñas, como la de "
+        "la especie, deben leerse con cautela.\n"
+        "- Humano, ratón y vaca son mamíferos parecidos. Para saber si AlphaFold falla más en especies muy "
+        "lejanas harían falta levaduras, plantas o bacterias.\n"
+        "- El desorden se estima a partir de los tipos de aminoácidos, no se mide directamente.\n"
+        "- Los cálculos se pueden repetir con `scripts/compute_findings.py`.")

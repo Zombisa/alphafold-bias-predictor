@@ -6,27 +6,34 @@ from sklearn.metrics import precision_score, recall_score, roc_auc_score
 from config import FALSE_ALARM_OR, MONITORING_LIMITS, THRESHOLD
 from utils.batch import process
 from utils.formatting import comma
+from utils.glossary import explain
 from utils.model import load_model
 from utils.style import empty_state, eyebrow, tip
 
 model = load_model()
 
+LABELS = {"AUC-ROC": ("Capacidad de distinguir", "distingue"), "Recall": ("Encuentra", "detecta"),
+          "Precisión": ("Aciertan al marcar", "aciertos")}
+
 eyebrow("monitoreo")
-st.title("¿El modelo sigue funcionando?")
-st.write("Sube proteínas nuevas con pLDDT conocido (por ejemplo, de una nueva versión de AlphaFold DB). "
-         "La app recalcula las métricas y aplica las reglas del plan de monitoreo de la Fase 5.")
-st.markdown("**Regla:** reentrenar y recalcular el umbral si "
-            + ", ".join(f"{name} < {comma(limit)}" for name, limit in MONITORING_LIMITS.items()) + ".")
+st.title("¿El modelo sigue funcionando bien?")
+st.write("AlphaFold y UniProt se actualizan, y un modelo que funcionaba bien puede empezar a fallar. "
+         "Esta página sirve para comprobarlo: subes proteínas cuya nota real de AlphaFold ya conoces, "
+         "la app las predice sin mirar esa nota, y compara sus predicciones con la realidad.")
+st.markdown("**Cuándo hay que reentrenarlo:** si alguna de estas medidas baja de su límite: "
+            + ", ".join(f"{LABELS[name][0].lower()} < {comma(limit)}" for name, limit in MONITORING_LIMITS.items())
+            + ". Son los mínimos que se exigieron al modelo al evaluarlo.")
 tip("monitoring")
 
-with st.expander("Formato del archivo"):
-    st.markdown("Las mismas columnas de la predicción por lote, más `mean_plddt` con el pLDDT medio real. "
-                "El archivo de ejemplo es el test de la Fase 5: la app debe reproducir AUC-ROC 0,852.")
+with st.expander("Cómo preparar el archivo", icon=":material/help:"):
+    st.markdown("Las mismas columnas de la página Lista de proteínas, más una columna `mean_plddt` con la nota media real "
+                "de AlphaFold de cada proteína (de 0 a 100). Para probar, usa `examples/monitoring_phase5_test.csv`: "
+                "son las proteínas de la prueba final, y la app debe dar exactamente 0,852 en capacidad de distinguir.")
 
-uploaded = st.file_uploader("Archivo CSV con pLDDT conocido", type="csv")
+uploaded = st.file_uploader("Archivo CSV con la nota real de AlphaFold", type="csv")
 
 if uploaded is None:
-    empty_state("Cuando tengas proteínas con pLDDT conocido, súbelas aquí y reviso si el modelo sigue cumpliendo.")
+    empty_state("Cuando tengas proteínas con su nota real de AlphaFold, súbelas aquí y reviso si el modelo sigue cumpliendo.")
 
 
 @st.cache_data(show_spinner=False)
@@ -48,11 +55,11 @@ def bootstrap_ci(y, proba, threshold, n_boot=1000, seed=42):
 if uploaded is not None:
     df = pd.read_csv(uploaded).rename(columns=lambda c: c.strip().lower())
     if "mean_plddt" not in df.columns:
-        st.error("Falta la columna 'mean_plddt'.")
+        st.error("Falta la columna 'mean_plddt' con la nota real de AlphaFold.")
         st.stop()
     try:
-        bar = st.progress(0.0, text="Calculando atributos...")
-        info, X = process(df, progress=lambda f: bar.progress(f, text="Calculando atributos..."))
+        bar = st.progress(0.0, text="Analizando proteínas...")
+        info, X = process(df, progress=lambda f: bar.progress(f, text="Analizando proteínas..."))
         bar.empty()
     except ValueError as error:
         st.error(str(error))
@@ -61,7 +68,7 @@ if uploaded is not None:
     valid = info["error"].isna().to_numpy()
     y = (df.loc[valid, "mean_plddt"].astype(float) < 70).astype(int).to_numpy()
     if len(np.unique(y)) < 2:
-        st.error("Se necesitan proteínas de confianza baja y de confianza aceptable.")
+        st.error("El archivo necesita proteínas con nota menor que 70 y también con nota de 70 o más, para poder comparar.")
         st.stop()
     proba = model.predict_proba(X)[:, 1]
     pred = (proba >= THRESHOLD).astype(int)
@@ -69,27 +76,30 @@ if uploaded is not None:
                "Precisión": precision_score(y, pred, zero_division=0)}
     ci = bootstrap_ci(y, proba, THRESHOLD)
 
-    st.write(f"**{valid.sum()} proteínas evaluadas**, {y.sum()} de confianza baja "
-             f"(prevalencia {comma(y.mean())}).")
+    st.write(f"**{valid.sum()} proteínas analizadas**, de las cuales {y.sum()} tienen confianza baja "
+             f"({round(y.mean() * 100)} %).")
     below = []
     for col, (name, value) in zip(st.columns(3), metrics.items()):
         limit = MONITORING_LIMITS[name]
-        col.metric(name, comma(value, 3), delta=f"{comma(value - limit, 3)} frente al límite")
-        col.caption(f"IC 95 %: {comma(ci[name][0], 3)} – {comma(ci[name][1], 3)}")
+        label, key = LABELS[name]
+        col.metric(label, comma(value, 3), delta=f"{comma(value - limit, 3)} sobre el límite" if value >= limit
+                   else f"{comma(value - limit, 3)} bajo el límite", help=explain(key))
+        col.caption(f"Límite {comma(limit)} · rango probable {comma(ci[name][0], 2)}–{comma(ci[name][1], 2)}")
         if value < limit:
             below.append(name)
 
     if below:
-        st.error(f"Reentrenar y recalcular el umbral: {', '.join(below)} por debajo del límite.")
+        st.error("Hay que reentrenar el modelo y recalcular el punto de corte: "
+                 + ", ".join(LABELS[n][0].lower() for n in below) + " quedó por debajo del límite.")
     else:
-        st.success("El modelo cumple el plan de monitoreo. No hace falta reentrenarlo.")
+        st.success("Todo en orden: el modelo sigue cumpliendo los mínimos. No hace falta reentrenarlo.")
 
     reviewed = info.loc[valid, "revisada"].eq("sí").to_numpy()
     negatives = y == 0
     fa_unrev, fa_rev = pred[negatives & ~reviewed].mean(), pred[negatives & reviewed].mean()
     if 0 < fa_rev < 1 and 0 < fa_unrev < 1:
         odds_ratio = (fa_unrev / (1 - fa_unrev)) / (fa_rev / (1 - fa_rev))
-        st.caption(f"Razón de momios de falsas alarmas, no revisadas frente a revisadas: {comma(odds_ratio)} "
-                   f"(sin ajustar por especie; en la Fase 5 fue {comma(FALSE_ALARM_OR)}, ajustada).")
-    st.caption("Los intervalos se calculan remuestreando proteínas, porque el archivo no trae el gen. "
-               "En la Fase 5 se remuestrearon genes completos, lo que da intervalos algo más anchos.")
+        st.caption(f"En proteínas no revisadas, las falsas alarmas son unas {comma(odds_ratio)} veces más "
+                   f"frecuentes que en las revisadas (razón de momios; en la evaluación original fue {comma(FALSE_ALARM_OR)}). Si este número sube mucho, "
+                   "conviene tratar por separado las proteínas no revisadas.")
+    st.caption("El rango probable se calcula repitiendo la medición muchas veces con distintas mezclas de las proteínas del archivo.")

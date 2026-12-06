@@ -30,17 +30,17 @@ def fetch_entry(accession: str) -> dict:
     """Returns the parsed entry or raises ValueError with a user-facing message."""
     accession = accession.strip().upper()
     if not accession:
-        raise ValueError("Escribe un código de UniProt.")
+        raise ValueError("Escribe un código de UniProt, por ejemplo P69905.")
     try:
         response = requests.get(URL.format(accession=accession), timeout=20)
     except requests.RequestException:
-        raise ValueError("No fue posible conectarse con UniProt. Intenta de nuevo o pega la secuencia.")
+        raise ValueError("No fue posible conectarse con UniProt. Intenta de nuevo en un momento, o usa la pestaña de secuencia.")
     if response.status_code in (400, 404):
-        raise ValueError(f"UniProt no tiene una entrada con el código {accession}.")
+        raise ValueError(f"No encontré el código {accession} en UniProt. Revisa que esté bien escrito (por ejemplo P69905).")
     if response.status_code != 200:
         raise ValueError(f"UniProt respondió con un error ({response.status_code}). Intenta más tarde.")
     entry = parse_entry(response.json())
     if entry["species"] is None:
-        raise ValueError(f"{accession} es de {entry['organism']}. "
-                         "El modelo solo se entrenó con humano, ratón y vaca.")
+        raise ValueError(f"{accession} es una proteína de {entry['organism']}. "
+                         "La app solo sirve para proteínas de humano, ratón y vaca.")
     return entry
