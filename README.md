@@ -176,7 +176,7 @@ Cada fase tiene un cuaderno de Google Colab que lee los resultados guardados de 
 | 4 | `Proyecto_AlphaFold_ML_Fase4_ejecutado.ipynb` | hiperparámetros, protocolo de la Fase 5, predicciones fuera de pliegue, manifiesto |
 | 5 | `Proyecto_AlphaFold_ML_Fase5_ejecutado.ipynb` | test con predicciones, candado del test, resumen, tablas y figuras, manifiesto |
 
-Cuadernos y resultados: [carpeta de Google Drive](PEGA_AQUI_EL_ENLACE_DE_DRIVE)
+Cuadernos y resultados: [carpeta de Google Drive](https://drive.google.com/drive/folders/1ZaIrV03a4f72W7Mv7Zp-S7TA2D6icAcg?usp=sharing)
 
 **Para reproducir:** ejecutar los cuadernos de las Fases 2 a 5 en orden, ajustando las rutas de Drive en la celda de configuración de cada uno. La Fase 2 reutiliza su caché, así que no depende de que la API devuelva los mismos valores. El hash del test (`adec0d1fe100e514…`) se verifica al inicio y al final de las Fases 4 y 5.
 
